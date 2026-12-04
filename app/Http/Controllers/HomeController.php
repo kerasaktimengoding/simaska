@@ -10,7 +10,10 @@ use App\Models\Document;
 use App\Models\Household;
 use App\Models\Member;
 use App\Models\Payment;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HomeController extends Controller
 {
@@ -52,5 +55,16 @@ class HomeController extends Controller
         $deathReport->load(['member.household', 'payments.household']);
 
         return view('death-detail', compact('deathReport'));
+    }
+
+    public function downloadDocument(Document $document): StreamedResponse
+    {
+        abort_unless($document->is_public && $document->file_path, 404);
+        abort_unless(Storage::disk('public')->exists($document->file_path), 404);
+
+        $extension = pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'pdf';
+        $filename = Str::slug($document->title) . '.' . $extension;
+
+        return Storage::disk('public')->download($document->file_path, $filename);
     }
 }

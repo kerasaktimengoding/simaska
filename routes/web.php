@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/riwayat-santunan/{deathReport}', [HomeController::class, 'deathDetail'])->name('death.detail');
+Route::get('/dokumen/{document}/unduh', [HomeController::class, 'downloadDocument'])->name('document.download');
 
 Route::prefix('input')->name('input.')->group(function () {
     Route::get('/', [PublicInputController::class, 'index'])->name('index');

@@ -203,7 +203,7 @@
                             @endif
                         </div>
                         @if ($doc->file_path)
-                            <a href="{{ asset('storage/' . $doc->file_path) }}" target="_blank"
+                            <a href="{{ route('document.download', $doc) }}"
                                class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-500 hover:text-white text-slate-700 text-xs font-semibold transition">
                                 Unduh
                             </a>
