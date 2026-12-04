@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Models\CashAccount;
 use App\Models\DeathReport;
+use App\Models\FinancialTransaction;
 use App\Models\Household;
 use App\Models\Member;
 use App\Models\Payment;
@@ -18,8 +20,9 @@ class PublicInputController extends Controller
     {
         $households = Household::where('is_active', true)->orderBy('head_of_family')->get();
         $members = Member::where('status', 'aktif')->orderBy('name')->get();
+        $deathReports = DeathReport::with('member')->latest('death_date')->get();
 
-        return view('input', compact('households', 'members'));
+        return view('input', compact('households', 'members', 'deathReports'));
     }
 
     public function storeHouseholdMember(Request $request): RedirectResponse
@@ -64,6 +67,7 @@ class PublicInputController extends Controller
     {
         $data = $request->validate([
             'household_id' => ['required', 'exists:households,id'],
+            'death_report_id' => ['nullable', 'exists:death_reports,id'],
             'union_code' => ['required', 'digits_between:1,20'],
             'payment_date' => ['required', 'date'],
             'amount' => ['required', 'numeric', 'min:1000'],
@@ -71,8 +75,9 @@ class PublicInputController extends Controller
             'notes' => ['nullable', 'string'],
         ]);
 
-        Payment::create([
+        $payment = Payment::create([
             'household_id' => $data['household_id'],
+            'death_report_id' => $data['death_report_id'] ?? null,
             'payment_number' => 'PAY-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
             'union_code' => $data['union_code'],
             'payment_date' => $data['payment_date'],
@@ -82,7 +87,27 @@ class PublicInputController extends Controller
             'notes' => $data['notes'] ?? null,
         ]);
 
-        return back()->with('success', 'Pembayaran iuran berhasil dicatat dan menunggu verifikasi.');
+        $cashAccount = CashAccount::where('is_active', true)->first()
+            ?? CashAccount::create([
+                'name' => 'Kas Utama',
+                'type' => 'tunai',
+                'balance' => 0,
+                'is_active' => true,
+            ]);
+
+        $cashAccount->increment('balance', $data['amount']);
+
+        FinancialTransaction::create([
+            'cash_account_id' => $cashAccount->id,
+            'transaction_date' => $data['payment_date'],
+            'type' => 'income',
+            'category' => 'Iuran Warga',
+            'amount' => $data['amount'],
+            'reference_number' => $payment->payment_number,
+            'description' => $data['notes'] ?? 'Pembayaran iuran warga',
+        ]);
+
+        return back()->with('success', 'Pembayaran iuran berhasil dicatat dan saldo kas diperbarui.');
     }
 
     public function storeDeathReport(Request $request): RedirectResponse

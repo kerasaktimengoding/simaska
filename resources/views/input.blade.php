@@ -133,6 +133,15 @@
                     </select>
                 </div>
                 <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Untuk Santunan (Almarhum/ah)</label>
+                    <select name="death_report_id" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+                        <option value="">-- Iuran Umum / Pilih Almarhum --</option>
+                        @foreach ($deathReports as $dr)
+                            <option value="{{ $dr->id }}">{{ $dr->member?->name ?? 'Warga' }} ({{ optional($dr->death_date)->format('d M Y') }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1">Tanggal Bayar *</label>
                     <input type="date" name="payment_date" value="{{ date('Y-m-d') }}" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 </div>

@@ -51,6 +51,12 @@ class PaymentForm
                     ->relationship('contributionInvoice', 'invoice_number')
                     ->searchable()
                     ->preload(),
+                Select::make('death_report_id')
+                    ->label('Untuk Santunan (Almarhum/ah)')
+                    ->relationship('deathReport', 'id')
+                    ->getOptionLabelFromRecordUsing(fn ($record) => ($record->member?->name ?? 'Warga') . ' (' . optional($record->death_date)->format('d M Y') . ')')
+                    ->searchable()
+                    ->preload(),
                 TextInput::make('payment_number')->label('Nomor Pembayaran')->required()->unique(ignoreRecord: true),
                 DatePicker::make('payment_date')->label('Tanggal Bayar')->default(now())->required(),
                 TextInput::make('amount')->label('Nominal')->numeric()->prefix('Rp')->required(),

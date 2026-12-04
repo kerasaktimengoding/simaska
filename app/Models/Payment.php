@@ -26,4 +26,9 @@ class Payment extends Model
     {
         return $this->belongsTo(ContributionInvoice::class);
     }
+
+    public function deathReport(): BelongsTo
+    {
+        return $this->belongsTo(DeathReport::class);
+    }
 }

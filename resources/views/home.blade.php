@@ -88,6 +88,61 @@
         </div>
     </section>
 
+    {{-- Riwayat Iuran per Almarhum/ah --}}
+    <section id="riwayat-santunan" class="pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-slate-900">Riwayat Kas Santunan per Almarhum/ah</h2>
+            <p class="text-sm text-slate-500 mt-1">Rekap dana terkumpul dan daftar warga yang telah membayar iuran santunan.</p>
+        </div>
+
+        @if ($deathFundSummaries->isEmpty())
+            <div class="rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-sm bg-white">
+                Belum ada data laporan kematian.
+            </div>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                @foreach ($deathFundSummaries as $dr)
+                    @php
+                        $totalCollected = $dr->payments->sum('amount');
+                    @endphp
+                    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+                        <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">{{ $dr->member?->name ?? 'Warga' }}</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Wafat: {{ optional($dr->death_date)->format('d M Y') }}</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-400 uppercase font-semibold">Total Terkumpul</span>
+                                <p class="text-lg font-extrabold text-emerald-600">Rp {{ number_format($totalCollected, 0, ',', '.') }}</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                                Riwayat Pembayaran Warga ({{ $dr->payments->count() }})
+                            </p>
+                            @if ($dr->payments->isEmpty())
+                                <p class="text-xs text-slate-400 italic">Belum ada pembayaran iuran untuk almarhum/ah ini.</p>
+                            @else
+                                <ul class="divide-y divide-slate-100 text-sm max-h-48 overflow-y-auto">
+                                    @foreach ($dr->payments as $pay)
+                                        <li class="py-2 flex items-center justify-between gap-2">
+                                            <div>
+                                                <span class="font-medium text-slate-800">{{ $pay->household?->head_of_family ?? 'Warga' }}</span>
+                                                <span class="text-xs text-slate-400 ml-1">({{ optional($pay->payment_date)->format('d M Y') }})</span>
+                                            </div>
+                                            <span class="font-semibold text-slate-700">Rp {{ number_format($pay->amount, 0, ',', '.') }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
     {{-- Pengumuman --}}
     <section id="pengumuman" class="py-16 bg-white border-y border-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
