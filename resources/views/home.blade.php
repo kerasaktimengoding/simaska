@@ -108,7 +108,9 @@
                     <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
                         <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
                             <div>
-                                <h3 class="text-lg font-bold text-slate-900">{{ $dr->member?->name ?? 'Warga' }}</h3>
+                                <a href="{{ route('death.detail', $dr) }}" class="text-lg font-bold text-slate-900 hover:text-amber-600 transition">
+                                    {{ $dr->member?->name ?? 'Warga' }} &rarr;
+                                </a>
                                 <p class="text-xs text-slate-500 mt-0.5">Wafat: {{ optional($dr->death_date)->format('d M Y') }}</p>
                             </div>
                             <div class="text-right">

@@ -46,4 +46,11 @@ class HomeController extends Controller
 
         return view('home', compact('stats', 'announcements', 'documents', 'deathFundSummaries'));
     }
+
+    public function deathDetail(DeathReport $deathReport): View
+    {
+        $deathReport->load(['member.household', 'payments.household']);
+
+        return view('death-detail', compact('deathReport'));
+    }
 }
