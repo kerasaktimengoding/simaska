@@ -18,6 +18,10 @@ class HouseholdForm
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(32),
+                TextInput::make('union_code')
+                    ->label('Kode Nomor Serikat Kematian')
+                    ->numeric()
+                    ->maxLength(30),
                 TextInput::make('head_of_family')
                     ->label('Kepala Keluarga')
                     ->required()

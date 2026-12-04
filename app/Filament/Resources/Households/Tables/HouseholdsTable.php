@@ -16,6 +16,7 @@ class HouseholdsTable
         return $table
             ->columns([
                 TextColumn::make('kk_number')->label('No. KK')->searchable()->sortable(),
+                TextColumn::make('union_code')->label('Kode Serikat')->searchable()->placeholder('-'),
                 TextColumn::make('head_of_family')->label('Kepala Keluarga')->searchable()->sortable(),
                 TextColumn::make('rt')->label('RT')->placeholder('-'),
                 TextColumn::make('rw')->label('RW')->placeholder('-'),

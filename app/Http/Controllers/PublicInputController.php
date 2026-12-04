@@ -26,6 +26,7 @@ class PublicInputController extends Controller
     {
         $data = $request->validate([
             'kk_number' => ['required', 'string', 'max:32', 'unique:households,kk_number'],
+            'union_code' => ['nullable', 'digits_between:1,20'],
             'head_of_family' => ['required', 'string', 'max:255'],
             'rt' => ['nullable', 'string', 'max:10'],
             'rw' => ['nullable', 'string', 'max:10'],
@@ -37,6 +38,7 @@ class PublicInputController extends Controller
 
         $household = Household::create([
             'kk_number' => $data['kk_number'],
+            'union_code' => $data['union_code'] ?? null,
             'head_of_family' => $data['head_of_family'],
             'rt' => $data['rt'] ?? null,
             'rw' => $data['rw'] ?? null,

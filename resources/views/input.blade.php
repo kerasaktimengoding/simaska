@@ -68,6 +68,10 @@
                     <input type="text" name="kk_number" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Kode Nomor Serikat Kematian (Angka)</label>
+                    <input type="text" name="union_code" inputmode="numeric" pattern="[0-9]*" placeholder="Contoh: 102938" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1">NIK Kepala Keluarga *</label>
                     <input type="text" name="nik" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
@@ -116,17 +120,17 @@
             <form action="{{ route('input.payment') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 @csrf
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Kartu Keluarga *</label>
-                    <select name="household_id" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
-                        <option value="">-- Pilih Kepala Keluarga --</option>
-                        @foreach ($households as $hh)
-                            <option value="{{ $hh->id }}">{{ $hh->head_of_family }} ({{ $hh->kk_number }})</option>
-                        @endforeach
-                    </select>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Kode Nomor Serikat Kematian (Angka) *</label>
+                    <input id="payment_union_code" type="text" name="union_code" inputmode="numeric" pattern="[0-9]+" required placeholder="Contoh: 102938" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-1">Kode Nomor Serikat Kematian (Angka) *</label>
-                    <input type="text" name="union_code" inputmode="numeric" pattern="[0-9]+" required placeholder="Contoh: 102938" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Kartu Keluarga *</label>
+                    <select id="payment_household_id" name="household_id" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+                        <option value="" data-union-code="">-- Pilih Kepala Keluarga --</option>
+                        @foreach ($households as $hh)
+                            <option value="{{ $hh->id }}" data-union-code="{{ $hh->union_code ?? '' }}">{{ $hh->head_of_family }} ({{ $hh->kk_number }})</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1">Tanggal Bayar *</label>
@@ -237,5 +241,33 @@
         </div>
     </footer>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const householdSelect = document.getElementById('payment_household_id');
+            const unionCodeInput = document.getElementById('payment_union_code');
+
+            if (!householdSelect || !unionCodeInput) return;
+
+            householdSelect.addEventListener('change', function () {
+                const selectedOption = householdSelect.options[householdSelect.selectedIndex];
+                const code = selectedOption ? selectedOption.getAttribute('data-union-code') : '';
+                if (code) {
+                    unionCodeInput.value = code;
+                }
+            });
+
+            unionCodeInput.addEventListener('input', function () {
+                const typed = unionCodeInput.value.trim();
+                if (!typed) return;
+
+                for (const option of householdSelect.options) {
+                    if (option.getAttribute('data-union-code') === typed) {
+                        householdSelect.value = option.value;
+                        return;
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 </html>
