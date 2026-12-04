@@ -24,6 +24,10 @@
             </nav>
 
             <div class="flex items-center gap-3">
+                <a href="{{ route('input.index') }}"
+                   class="inline-flex items-center px-4 py-2 rounded-lg border border-amber-500 text-amber-600 hover:bg-amber-50 text-sm font-semibold transition">
+                    Input Data
+                </a>
                 <a href="{{ url('/admin') }}"
                    class="inline-flex items-center px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition">
                     Masuk Admin
@@ -46,11 +50,11 @@
                     SIMASKA memudahkan pengurus dan warga memantau data keanggotaan, saldo kas, pengumuman resmi, serta dokumen publik secara real-time.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-4">
-                    <a href="#pengumuman" class="px-6 py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow transition">
-                        Lihat Pengumuman
+                    <a href="{{ route('input.index') }}" class="px-6 py-3 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm shadow transition">
+                        Input Data Mudah
                     </a>
-                    <a href="#statistik" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition">
-                        Ringkasan Data
+                    <a href="#pengumuman" class="px-6 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition">
+                        Lihat Pengumuman
                     </a>
                 </div>
             </div>

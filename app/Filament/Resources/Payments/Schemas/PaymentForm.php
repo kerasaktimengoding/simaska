@@ -26,6 +26,10 @@ class PaymentForm
                     ->searchable()
                     ->preload(),
                 TextInput::make('payment_number')->label('Nomor Pembayaran')->required()->unique(ignoreRecord: true),
+                TextInput::make('union_code')
+                    ->label('Kode Nomor Serikat Kematian')
+                    ->numeric()
+                    ->maxLength(30),
                 DatePicker::make('payment_date')->label('Tanggal Bayar')->default(now())->required(),
                 TextInput::make('amount')->label('Nominal')->numeric()->prefix('Rp')->required(),
                 Select::make('method')

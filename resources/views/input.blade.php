@@ -125,6 +125,10 @@
                     </select>
                 </div>
                 <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Kode Nomor Serikat Kematian (Angka) *</label>
+                    <input type="text" name="union_code" inputmode="numeric" pattern="[0-9]+" required placeholder="Contoh: 102938" class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
+                </div>
+                <div>
                     <label class="block text-sm font-medium text-slate-700 mb-1">Tanggal Bayar *</label>
                     <input type="date" name="payment_date" value="{{ date('Y-m-d') }}" required class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-500 focus:outline-none">
                 </div>

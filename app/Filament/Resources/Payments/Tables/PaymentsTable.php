@@ -15,6 +15,7 @@ class PaymentsTable
         return $table
             ->columns([
                 TextColumn::make('payment_number')->label('No. Pembayaran')->searchable()->sortable(),
+                TextColumn::make('union_code')->label('Kode Serikat Kematian')->searchable()->placeholder('-'),
                 TextColumn::make('household.head_of_family')->label('Kepala Keluarga')->searchable(),
                 TextColumn::make('payment_date')->label('Tanggal')->date('d M Y')->sortable(),
                 TextColumn::make('amount')->label('Nominal')->money('IDR', locale: 'id')->sortable(),

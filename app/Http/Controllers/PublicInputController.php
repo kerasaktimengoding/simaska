@@ -62,6 +62,7 @@ class PublicInputController extends Controller
     {
         $data = $request->validate([
             'household_id' => ['required', 'exists:households,id'],
+            'union_code' => ['required', 'digits_between:1,20'],
             'payment_date' => ['required', 'date'],
             'amount' => ['required', 'numeric', 'min:1000'],
             'method' => ['required', 'in:tunai,transfer,qris'],
@@ -71,6 +72,7 @@ class PublicInputController extends Controller
         Payment::create([
             'household_id' => $data['household_id'],
             'payment_number' => 'PAY-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+            'union_code' => $data['union_code'],
             'payment_date' => $data['payment_date'],
             'amount' => $data['amount'],
             'method' => $data['method'],
