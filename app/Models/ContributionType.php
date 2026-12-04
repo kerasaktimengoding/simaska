@@ -6,5 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class ContributionType extends Model
 {
-    //
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'amount' => 'decimal:2',
+            'is_active' => 'boolean',
+        ];
+    }
 }

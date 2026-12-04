@@ -1,0 +1,126 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Announcement;
+use App\Models\DeathReport;
+use App\Models\Household;
+use App\Models\Member;
+use App\Models\Payment;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class PublicInputController extends Controller
+{
+    public function index(): View
+    {
+        $households = Household::where('is_active', true)->orderBy('head_of_family')->get();
+        $members = Member::where('status', 'aktif')->orderBy('name')->get();
+
+        return view('input', compact('households', 'members'));
+    }
+
+    public function storeHouseholdMember(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'kk_number' => ['required', 'string', 'max:32', 'unique:households,kk_number'],
+            'head_of_family' => ['required', 'string', 'max:255'],
+            'rt' => ['nullable', 'string', 'max:10'],
+            'rw' => ['nullable', 'string', 'max:10'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'address' => ['nullable', 'string'],
+            'nik' => ['required', 'string', 'max:32', 'unique:members,nik'],
+            'gender' => ['required', 'in:L,P'],
+        ]);
+
+        $household = Household::create([
+            'kk_number' => $data['kk_number'],
+            'head_of_family' => $data['head_of_family'],
+            'rt' => $data['rt'] ?? null,
+            'rw' => $data['rw'] ?? null,
+            'phone' => $data['phone'] ?? null,
+            'address' => $data['address'] ?? null,
+            'is_active' => true,
+        ]);
+
+        Member::create([
+            'household_id' => $household->id,
+            'nik' => $data['nik'],
+            'name' => $data['head_of_family'],
+            'gender' => $data['gender'],
+            'relationship' => 'Kepala Keluarga',
+            'phone' => $data['phone'] ?? null,
+            'status' => 'aktif',
+        ]);
+
+        return back()->with('success', 'Data Kartu Keluarga & Kepala Keluarga berhasil disimpan.');
+    }
+
+    public function storePayment(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'household_id' => ['required', 'exists:households,id'],
+            'payment_date' => ['required', 'date'],
+            'amount' => ['required', 'numeric', 'min:1000'],
+            'method' => ['required', 'in:tunai,transfer,qris'],
+            'notes' => ['nullable', 'string'],
+        ]);
+
+        Payment::create([
+            'household_id' => $data['household_id'],
+            'payment_number' => 'PAY-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
+            'payment_date' => $data['payment_date'],
+            'amount' => $data['amount'],
+            'method' => $data['method'],
+            'status' => 'pending',
+            'notes' => $data['notes'] ?? null,
+        ]);
+
+        return back()->with('success', 'Pembayaran iuran berhasil dicatat dan menunggu verifikasi.');
+    }
+
+    public function storeDeathReport(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'member_id' => ['required', 'exists:members,id'],
+            'death_date' => ['required', 'date'],
+            'place_of_death' => ['nullable', 'string', 'max:255'],
+            'cause_of_death' => ['nullable', 'string', 'max:255'],
+            'reporter_name' => ['required', 'string', 'max:255'],
+            'notes' => ['nullable', 'string'],
+        ]);
+
+        DeathReport::create([
+            'member_id' => $data['member_id'],
+            'death_date' => $data['death_date'],
+            'place_of_death' => $data['place_of_death'] ?? null,
+            'cause_of_death' => $data['cause_of_death'] ?? null,
+            'reporter_name' => $data['reporter_name'],
+            'status' => 'reported',
+            'notes' => $data['notes'] ?? null,
+        ]);
+
+        return back()->with('success', 'Laporan kematian berhasil dikirim.');
+    }
+
+    public function storeAnnouncement(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'category' => ['required', 'in:umum,iuran,kegiatan,duka'],
+            'content' => ['required', 'string'],
+        ]);
+
+        Announcement::create([
+            'title' => $data['title'],
+            'category' => $data['category'],
+            'content' => $data['content'],
+            'is_published' => true,
+            'published_at' => now(),
+        ]);
+
+        return back()->with('success', 'Pengumuman berhasil diterbitkan ke halaman beranda.');
+    }
+}

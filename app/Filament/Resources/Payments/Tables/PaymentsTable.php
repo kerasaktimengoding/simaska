@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Payments\Tables;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 class PaymentsTable
@@ -13,18 +14,14 @@ class PaymentsTable
     {
         return $table
             ->columns([
-                //
+                TextColumn::make('payment_number')->label('No. Pembayaran')->searchable()->sortable(),
+                TextColumn::make('household.head_of_family')->label('Kepala Keluarga')->searchable(),
+                TextColumn::make('payment_date')->label('Tanggal')->date('d M Y')->sortable(),
+                TextColumn::make('amount')->label('Nominal')->money('IDR', locale: 'id')->sortable(),
+                TextColumn::make('method')->label('Metode')->badge(),
+                TextColumn::make('status')->label('Status')->badge(),
             ])
-            ->filters([
-                //
-            ])
-            ->recordActions([
-                EditAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->recordActions([EditAction::make()])
+            ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
     }
 }
